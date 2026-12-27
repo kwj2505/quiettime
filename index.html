@@ -69,7 +69,7 @@
         <!-- Header -->
         <header class="bg-church-600 text-white p-6 text-center">
             <h1 class="text-2xl font-bold">📖 한구절묵상 이미지 추출기</h1>
-            <p class="text-church-100 text-sm mt-1 opacity-90">안전하고 간편한 PDF 변환 도구 v6.1</p>
+            <p class="text-church-100 text-sm mt-1 opacity-90">안전하고 간편한 PDF 변환 도구 v6.2</p>
         </header>
 
         <!-- Content -->
@@ -157,13 +157,15 @@
                     class="w-full py-4 bg-church-600 text-white text-lg font-bold rounded-xl shadow-md active:scale-95">
                     💾 모두 저장
                 </button>
+                <button onclick="copyText(texts.join('\n\n———\n\n'), this)" id="btnCopyAll"
+                    class="w-full py-3 bg-white border-2 border-church-500 text-church-600 font-bold rounded-xl">📋 텍스트 모두 복사</button>
                 <p class="text-xs text-slate-500 text-center">저장이 안 되면 이미지를 길게 누르거나(PC는 오른쪽 클릭) 저장하세요.</p>
                 <div id="galleryGrid" class="grid grid-cols-1 gap-6"></div>
             </div>
 
         </div>
         <footer class="bg-slate-50 border-t p-4 text-center text-xs text-slate-400">
-            Meditation Extractor v6.1 • Mobile Compatible
+            Meditation Extractor v6.2 • Mobile Compatible
         </footer>
     </main>
 
@@ -327,6 +329,98 @@
         }
 
         const LABEL = { daily: '', note: '묵상노트', worship: '가정예배' };
+        let texts = []; // 마지막으로 만든 쪽들의 글
+
+        // 줄 끝의 공백은 위 조각에서는 지워지므로, 인쇄 명령의 글자 흐름에서 확인한다.
+        async function glyphStream(page) {
+            const ops = await page.getOperatorList();
+            let raw = '';
+            ops.fnArray.forEach((fn, i) => {
+                if (fn !== pdfjsLib.OPS.showText) return;
+                for (const g of ops.argsArray[i][0]) if (g && typeof g === 'object') raw += g.unicode;
+            });
+            return raw.replace(/\s+/g, ' ');
+        }
+
+        // 책 안의 글자 순서는 화면과 달라서, 위치(위→아래, 왼쪽→오른쪽)대로 다시 엮는다.
+        async function pageText(page, date, type) {
+            const { items } = await page.getTextContent();
+            const bits = items.filter(i => i.str !== '').map(i => ({
+                s: i.str, x: i.transform[4], y: i.transform[5], w: i.width,
+                h: Math.hypot(i.transform[2], i.transform[3]) || 10
+            }));
+            // 왼쪽 위 날짜 동그라미와 맨 아래 쪽 번호는 뺀다(날짜는 따로 붙인다).
+            const bottom = page.view[3] * 0.08;
+            const raw = await glyphStream(page);
+            const body = bits.filter((b, n) => {
+                const t = b.s.trim();
+                // 굵게 보이려고 겹쳐 찍은 글자는 한 번만 남긴다.
+                if (t && bits.findIndex(o => o.s === b.s && Math.abs(o.x - b.x) < 2 && Math.abs(o.y - b.y) < 2) !== n) return false;
+                if (b.y < bottom && /^\d{1,3}$/.test(t)) return false;
+                if (t === `${date.getMonth() + 1}/${date.getDate()}` || /^(월|화|수|목|금|토|주일)$/.test(t)) return false;
+                return true;
+            }).sort((a, b) => b.y - a.y);
+
+            const rows = [];
+            for (const b of body) {
+                const row = rows[rows.length - 1];
+                if (row && Math.abs(row.y - b.y) < Math.max(row.h, b.h) * 0.55) {
+                    row.bits.push(b);
+                    row.h = Math.max(row.h, b.h);
+                } else {
+                    rows.push({ y: b.y, h: b.h, bits: [b] });
+                }
+            }
+            for (const row of rows) {
+                row.bits.sort((a, b) => a.x - b.x);
+                let text = '', end = null;
+                for (const b of row.bits) {
+                    if (end !== null && b.x - end > b.h * 0.2 && !/\s$/.test(text) && !/^\s/.test(b.s)) text += ' ';
+                    text += b.s;
+                    end = b.x + b.w;
+                }
+                row.text = text.replace(/[\t\u00a0]/g, ' ').replace(/ {2,}/g, ' ');
+                row.right = end;
+            }
+            const lines = rows.filter(r => r.text.trim());
+            const widest = Math.max(0, ...lines.map(r => r.right));
+
+            let out = '';
+            lines.forEach((row, i) => {
+                const prev = lines[i - 1];
+                if (prev) {
+                    const gap = prev.y - row.y;
+                    // 오른쪽 끝까지 찬 줄은 다음 줄로 이어지는 같은 문장이다.
+                    const wrapped = prev.right > widest - prev.h * 2 && gap < prev.h * 2.2 && !/^[\[➊➋➌➍]/.test(row.text.trim());
+                    if (!wrapped) {
+                        out = out.trimEnd() + (gap > prev.h * 2.6 ? '\n\n' : '\n');
+                    } else if (!/\s$/.test(out) && raw.includes(`${prev.text.trim().slice(-4)} ${row.text.trim().slice(0, 4)}`)) {
+                        out += ' ';
+                    }
+                }
+                out += row.text;
+            });
+            const day = `${date.getMonth() + 1}/${date.getDate()}(${'일월화수목금토'[date.getDay()]})`;
+            const title = type === 'worship' ? ' 가정예배' : type === 'note' ? ' 묵상노트' : ' 한 구절 묵상';
+            return `📖 ${day}${title}\n\n${out.trim().replace(/오늘의 본문 l\s*/, '오늘의 본문 | ')}`;
+        }
+
+        async function copyText(text, button) {
+            let ok = true;
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (e) {
+                const area = document.createElement('textarea');
+                area.value = text;
+                document.body.appendChild(area);
+                area.select();
+                ok = document.execCommand('copy');
+                area.remove();
+            }
+            const before = button.textContent;
+            button.textContent = ok ? '✅ 복사됨' : '❌ 복사 실패';
+            setTimeout(() => { button.textContent = before; }, 1500);
+        }
         let made = []; // 마지막으로 만든 이미지 File 목록
 
         function downloadFile(file) {
@@ -381,6 +475,7 @@
             galleryGrid.innerHTML = '';
 
             made = [];
+            texts = [];
             btnSave.disabled = true; btnZip.disabled = true; btnView.disabled = true;
             const originalSaveText = btnSave.innerHTML;
             btnSave.innerHTML = '⏳ 처리중...';
@@ -451,6 +546,8 @@
                             gallery.classList.remove('hidden');
                             const file = new File([blob], fileName, { type: 'image/jpeg' });
                             made.push(file);
+                            const text = await pageText(page, d, pg.type);
+                            texts.push(text);
                             const base64data = await new Promise((resolve) => {
                                 const reader = new FileReader();
                                 reader.onloadend = () => resolve(reader.result);
@@ -466,10 +563,13 @@
                                 <img src="${base64data}" alt="${fileName}" class="w-full rounded-md shadow-inner mb-3 border">
                                 <div class="flex gap-2">
                                     <button data-act="save" data-filename="${fileName}" class="flex-1 py-3 bg-church-600 text-white font-bold rounded-lg">💾 이 장 저장</button>
+                                    <button data-act="copy" class="py-3 px-4 bg-white text-slate-700 font-bold rounded-lg border border-slate-300">📋 텍스트 복사</button>
                                     <button data-act="share" class="hidden py-3 px-4 bg-church-50 text-church-600 font-bold rounded-lg border border-church-200">📤 공유</button>
                                 </div>
                             `;
                             card.querySelector('[data-act="save"]').onclick = () => saveFiles([file]);
+                            const copy = card.querySelector('[data-act="copy"]');
+                            copy.onclick = () => copyText(text, copy);
                             // 안드로이드는 저장과 별개로 카톡 등에 바로 보낼 수 있게 공유 버튼을 둔다.
                             if (IS_ANDROID && navigator.canShare && navigator.canShare({ files: [file] })) {
                                 const share = card.querySelector('[data-act="share"]');
