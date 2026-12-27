@@ -69,7 +69,7 @@
         <!-- Header -->
         <header class="bg-church-600 text-white p-6 text-center">
             <h1 class="text-2xl font-bold">📖 한구절묵상 이미지 추출기</h1>
-            <p class="text-church-100 text-sm mt-1 opacity-90">안전하고 간편한 PDF 변환 도구 v4.1</p>
+            <p class="text-church-100 text-sm mt-1 opacity-90">안전하고 간편한 PDF 변환 도구 v5.0</p>
         </header>
 
         <!-- Content -->
@@ -117,7 +117,7 @@
                     </a>
                     <p class="text-xs text-slate-400 mt-2">
                         <span class="bg-slate-200 text-slate-700 px-1 rounded text-[10px] font-bold">아이폰 사용자</span>
-                        링크 클릭 → 하단 <span class="font-bold">[공유]</span> 버튼 → <span class="font-bold">[파일에 저장]</span> 후
+                        링크 → <span class="font-bold">뷰어 보기</span> → <span class="font-bold">PDF 다운로드</span> (펼침면 아님) → 하단 <span class="font-bold">[공유]</span> 버튼 → <span class="font-bold">[파일에 저장]</span> 후
                         아래에 넣어주세요.
                     </p>
                 </div>
@@ -219,6 +219,13 @@
                         class="text-sm text-slate-700 font-medium cursor-pointer select-none">주말(토/일) 및 가정예배 포함</label>
                 </div>
 
+                <div class="flex items-center space-x-2 px-1">
+                    <input type="checkbox" id="includeNote"
+                        class="rounded text-church-600 focus:ring-church-500 w-5 h-5">
+                    <label for="includeNote"
+                        class="text-sm text-slate-700 font-medium cursor-pointer select-none">묵상노트 쪽도 포함</label>
+                </div>
+
                 <!-- Action Buttons -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                     <button onclick="processAndDownload('view')" id="btnView"
@@ -254,7 +261,7 @@
 
         </div>
         <footer class="bg-slate-50 border-t p-4 text-center text-xs text-slate-400">
-            Meditation Extractor v4.1 • Mobile Compatible
+            Meditation Extractor v5.0 • Mobile Compatible
         </footer>
     </main>
 
@@ -285,10 +292,14 @@
         const startM = m % 2 !== 0 ? m : m - 1;
         if ([1, 3, 5, 7, 9, 11].includes(startM)) monthSelect.value = startM;
 
-        document.getElementById('startDate').valueAsDate = today;
-        document.getElementById('endDate').valueAsDate = today;
+        document.getElementById('startDate').value = ymd(today);
+        document.getElementById('endDate').value = ymd(today);
 
         updateLink(); // Set initial link
+
+        function ymd(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
 
         // --- 2. Smart Link Logic ---
         function updateLink() {
@@ -296,17 +307,14 @@
             const m1 = parseInt(monthSelect.value);
             const m2 = m1 + 1;
 
-            // Generate official URL
-            const fileName = `${y}_ov_${m1}-${m2}(2).pdf`; // e.g., 2026_ov_1-2(2).pdf
-            const url = `https://www.woorichurch.org/sub/bible/${y}/${fileName}`;
-
+            // 교회 "묵상집 내려받기" 고정 게시글(파일명은 호마다 달라 직접 링크하지 않는다)
             const linkEl = document.getElementById('smartLink');
-            linkEl.href = url;
-            linkEl.innerHTML = `<span>🔗 ${y}년 ${m1}-${m2}월호 다운로드 (교회 홈페이지)</span> <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>`;
+            linkEl.href = "https://www.woorichurch.org/modu/s_board/read.asp?board_seq=352&board_sub_seq=1&view_sub_seq=0&seq=410268";
+            linkEl.innerHTML = `<span>🔗 ${y}년 ${m1}-${m2}월호 받으러 가기 (교회 홈페이지)</span> <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>`;
 
             // Update link text for feedback
             linkEl.onclick = () => {
-                setTimeout(() => alert('PDF 다운로드가 완료되면, 아래 상자에 파일을 넣어주세요!'), 1500);
+                setTimeout(() => alert('교회 페이지에서 "뷰어 보기 & 다운받기"를 누른 뒤, 오른쪽 위 [PDF 다운로드]로 받아주세요.\n("펼침면"은 쓰지 않습니다)\n받은 파일을 아래 상자에 넣어주세요.'), 300);
             };
 
             updateDebugInfo();
@@ -368,6 +376,35 @@
             // Enable buttons
             document.getElementById('btnView').disabled = false;
             document.getElementById('btnDownload').disabled = false;
+
+            readCover(file);
+        }
+
+        // 표지의 "2027. 1/2"를 읽어 연도·월호를 맞춘다.
+        async function readCover(file) {
+            try {
+                const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+                const page = await pdf.getPage(1);
+                const size = page.getViewport({ scale: 1 });
+                if (file !== selectedFile) return;
+                if (size.width > size.height) {
+                    selectedFile = null;
+                    document.getElementById('btnView').disabled = true;
+                    document.getElementById('btnDownload').disabled = true;
+                    alert('⚠️ "펼침면" 파일입니다. 교회 뷰어의 [PDF 다운로드]로 받은 낱장 파일을 넣어주세요.');
+                    return;
+                }
+                const text = (await page.getTextContent()).items.map(i => i.str).join('').replace(/\s/g, '');
+                const hit = text.match(/(20\d\d)\.(\d{1,2})\/(\d{1,2})/);
+                if (hit && [1, 3, 5, 7, 9, 11].includes(Number(hit[2]))) {
+                    yearInput.value = hit[1];
+                    monthSelect.value = String(Number(hit[2]));
+                    updateLink();
+                    document.getElementById('fileNameDisplay').textContent += ` (${hit[1]}년 ${hit[2]}-${hit[3]}월호)`;
+                }
+            } catch (e) {
+                console.log('cover read failed', e);
+            }
         }
 
         // Drag & Drop
@@ -400,44 +437,32 @@
             return count;
         }
 
-        // Helper: Total pages consumed by a month (Days + Worship Pages)
+        // 2026년 11-12월호부터의 낱장 PDF 구성: 1~7쪽 안내, 8쪽부터
+        // 하루 2쪽(묵상, 묵상노트), 주일 뒤에 가정예배 2쪽. 둘째 달은 첫 달 바로 다음.
         function getTotalPagesForMonth(year, month) {
             const daysInMonth = new Date(year, month, 0).getDate();
-            const sundays = countSundays(year, month, daysInMonth);
-            return daysInMonth + sundays;
+            return (daysInMonth + countSundays(year, month, daysInMonth)) * 2;
         }
 
         function getPagesForDate(date, startM, extraOffset = 0) {
-            const INTRO_PAGES = 4;
             const y = date.getFullYear();
             const m = date.getMonth() + 1;
             const d = date.getDate();
+            if (y !== parseInt(yearInput.value)) return [];
 
-            // Calculate Start Page offset based on month
-            let basePage = INTRO_PAGES + 1; // Page 5 is start
-
+            let basePage = 8; // 첫 달 1일
             if (m === startM + 1) {
-                // If 2nd month, add pages from 1st month
-                basePage += getTotalPagesForMonth(y, startM);
-                basePage += extraOffset; // Apply user offset for month 2
+                basePage += getTotalPagesForMonth(y, startM) + extraOffset;
             } else if (m !== startM) {
                 return []; // Out of range
             }
 
-            // Calculate offset within the month
-            // Page = Base + (Day-1) + (Sundays passed BEFORE today)
-            // Note: Sunday itself does not add offset yet. The extra page is AFTER Sunday.
-            // So we count Sundays strictly before 'd'.
-            const sundaysBefore = countSundays(y, m, d - 1);
-
-            const mainPage = basePage + (d - 1) + sundaysBefore;
-            const pages = [{ num: mainPage, type: 'daily' }];
-
-            // If Sunday, Worship page is next
+            const main = basePage + (d - 1 + countSundays(y, m, d - 1)) * 2;
+            const pages = [{ num: main, type: 'daily', suffix: '' }, { num: main + 1, type: 'note', suffix: '-note' }];
             if (date.getDay() === 0) {
-                pages.push({ num: mainPage + 1, type: 'worship' });
+                pages.push({ num: main + 2, type: 'worship', suffix: '-worship1' });
+                pages.push({ num: main + 3, type: 'worship', suffix: '-worship2' });
             }
-
             return pages;
         }
 
@@ -449,13 +474,13 @@
             const t = new Date();
 
             if (type === 'today') {
-                s.valueAsDate = t;
-                e.valueAsDate = t;
+                s.value = ymd(t);
+                e.value = ymd(t);
             } else if (type === 'tomorrow') {
                 const tmr = new Date(t);
                 tmr.setDate(tmr.getDate() + 1);
-                s.valueAsDate = tmr;
-                e.valueAsDate = tmr;
+                s.value = ymd(tmr);
+                e.value = ymd(tmr);
             } else if (type === 'week') {
                 // Find Monday of this week
                 const day = t.getDay(); // 0(Sun) ~ 6(Sat)
@@ -466,13 +491,13 @@
                 const monday = new Date(t);
                 monday.setDate(diff);
 
-                s.valueAsDate = monday;
+                s.value = ymd(monday);
 
                 // End date
                 const endOffset = includeWeekend ? 6 : 4;
                 const endDate = new Date(monday);
                 endDate.setDate(monday.getDate() + endOffset);
-                e.valueAsDate = endDate;
+                e.value = ymd(endDate);
             } else if (type === 'nextWeek') {
                 // Find Next Monday
                 // First get this monday
@@ -483,12 +508,12 @@
 
                 const nextMonday = new Date(thisMonday);
                 nextMonday.setDate(thisMonday.getDate() + 7);
-                s.valueAsDate = nextMonday;
+                s.value = ymd(nextMonday);
 
                 const endOffset = includeWeekend ? 6 : 4;
                 const endDate = new Date(nextMonday);
                 endDate.setDate(nextMonday.getDate() + endOffset);
-                e.valueAsDate = endDate;
+                e.value = ymd(endDate);
             }
         }
 
@@ -569,6 +594,7 @@
 
                         // If it's worship page, skip if checkbox is unchecked
                         if (pg.type === 'worship' && !includeWeekend) continue;
+                        if (pg.type === 'note' && !document.getElementById('includeNote').checked) continue;
 
                         // Render
                         const page = await pdf.getPage(pg.num);
@@ -580,12 +606,11 @@
                         const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.85));
 
                         let fileName = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                        if (pg.type === 'worship') fileName += '-worship';
-                        fileName += '.jpg';
+                        fileName += pg.suffix + '.jpg';
 
                         if (mode === 'zip') {
                             zip.file(fileName, blob);
-                            log(`${d.getMonth() + 1}/${d.getDate()} ${pg.type === 'worship' ? '(예배)' : ''} 추출 완료`);
+                            log(`${d.getMonth() + 1}/${d.getDate()} ${pg.type === 'worship' ? '(예배)' : pg.type === 'note' ? '(묵상노트)' : ''} 추출 완료`);
                         } else {
                             // View Mode
                             // Conversion to Base64 (DataURL) for better compatibility
@@ -619,7 +644,7 @@
                             card.innerHTML = `
                                 <div class="font-bold text-center mb-2 text-church-600">
                                     ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 
-                                    ${pg.type === 'worship' ? '<span class="text-xs bg-orange-100 text-orange-600 px-1 rounded">가정예배</span>' : ''}
+                                    ${pg.type === 'worship' ? '<span class="text-xs bg-orange-100 text-orange-600 px-1 rounded">가정예배</span>' : ''}${pg.type === 'note' ? '<span class="text-xs bg-slate-100 text-slate-600 px-1 rounded">묵상노트</span>' : ''}
                                 </div>
                                 <!-- Uses Base64 Data URI for reliable 'Long Press' saving -->
                                 <img src="${base64data}" class="w-full rounded-md shadow-inner mb-3 border">
