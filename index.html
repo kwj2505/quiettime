@@ -69,7 +69,7 @@
         <!-- Header -->
         <header class="bg-church-600 text-white p-6 text-center">
             <h1 class="text-2xl font-bold">📖 한구절묵상 이미지 추출기</h1>
-            <p class="text-church-100 text-sm mt-1 opacity-90">안전하고 간편한 PDF 변환 도구 v5.0</p>
+            <p class="text-church-100 text-sm mt-1 opacity-90">안전하고 간편한 PDF 변환 도구 v5.1</p>
         </header>
 
         <!-- Content -->
@@ -261,7 +261,7 @@
 
         </div>
         <footer class="bg-slate-50 border-t p-4 text-center text-xs text-slate-400">
-            Meditation Extractor v5.0 • Mobile Compatible
+            Meditation Extractor v5.1 • Mobile Compatible
         </footer>
     </main>
 
@@ -400,11 +400,24 @@
                     yearInput.value = hit[1];
                     monthSelect.value = String(Number(hit[2]));
                     updateLink();
+                    fitDatesToIssue();
                     document.getElementById('fileNameDisplay').textContent += ` (${hit[1]}년 ${hit[2]}-${hit[3]}월호)`;
                 }
             } catch (e) {
                 console.log('cover read failed', e);
             }
+        }
+
+        // 고른 날짜가 책 범위를 벗어나면 그 책의 1일로 옮기고 알려준다.
+        function fitDatesToIssue() {
+            const y = Number(yearInput.value), m1 = Number(monthSelect.value);
+            const first = ymd(new Date(y, m1 - 1, 1)), last = ymd(new Date(y, m1 + 1, 0));
+            const s = document.getElementById('startDate'), e = document.getElementById('endDate');
+            if (s.value >= first && e.value <= last) return;
+            s.value = first;
+            e.value = first;
+            document.getElementById('statusArea').innerHTML = '';
+            log(`고른 날짜가 이 책(${y}년 ${m1}-${m1 + 1}월호)에 없어 ${first}로 바꿨습니다. 원하는 날짜를 골라주세요.`);
         }
 
         // Drag & Drop
@@ -556,7 +569,8 @@
                 // 1. Inputs
                 const start = new Date(document.getElementById('startDate').value);
                 const end = new Date(document.getElementById('endDate').value);
-                const includeWeekend = document.getElementById('includeWeekend').checked;
+                // 하루만 고른 경우에는 주말이어도 뽑는다.
+                const includeWeekend = document.getElementById('includeWeekend').checked || start.getTime() === end.getTime();
                 const m1 = parseInt(monthSelect.value);
                 const offset = parseInt(document.getElementById('month2Offset').value) || 0;
 
@@ -661,7 +675,7 @@
                     }
                 } // close outer loop
 
-                if (count === 0) throw new Error("추출할 이미지가 없습니다.");
+                if (count === 0) throw new Error(`추출할 날짜가 없습니다. 이 책은 ${yearInput.value}년 ${m1}-${m1 + 1}월호입니다. 시작일·종료일을 확인해주세요. (평일이 없는 기간이면 "주말 포함"을 체크)`);
 
                 if (mode === 'zip') {
                     log(`ZIP 압축 중...`);
