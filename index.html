@@ -69,122 +69,13 @@
         <!-- Header -->
         <header class="bg-church-600 text-white p-6 text-center">
             <h1 class="text-2xl font-bold">📖 한구절묵상 이미지 추출기</h1>
-            <p class="text-church-100 text-sm mt-1 opacity-90">안전하고 간편한 PDF 변환 도구 v5.1</p>
+            <p class="text-church-100 text-sm mt-1 opacity-90">안전하고 간편한 PDF 변환 도구 v6.0</p>
         </header>
 
         <!-- Content -->
-        <div class="p-6 space-y-8">
+        <div class="p-6 space-y-6">
 
-            <!-- Step 1: Download & Select -->
             <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded">Step 1</span>
-                    <h3 class="font-bold text-slate-800">날짜 선택 및 PDF 준비</h3>
-                </div>
-
-                <!-- Date Controls -->
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-500 mb-1">연도</label>
-                        <input type="number" id="targetYear"
-                            class="w-full p-2 border rounded-lg text-center font-bold text-church-900"
-                            onchange="updateLink()">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-500 mb-1">월 (자동계산)</label>
-                        <select id="targetMonthPair"
-                            class="w-full p-2 border rounded-lg bg-white font-bold text-church-900"
-                            onchange="updateLink()">
-                            <option value="1">1-2월호</option>
-                            <option value="3">3-4월호</option>
-                            <option value="5">5-6월호</option>
-                            <option value="7">7-8월호</option>
-                            <option value="9">9-10월호</option>
-                            <option value="11">11-12월호</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Smart Link Button -->
-                <div class="text-center">
-                    <a id="smartLink" href="#" target="_blank"
-                        class="inline-flex items-center gap-2 text-church-600 hover:text-church-800 font-medium text-sm hover:underline transition">
-                        <span>🔗 이번 달 교회 PDF 다운로드하러 가기</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                        </svg>
-                    </a>
-                    <p class="text-xs text-slate-400 mt-2">
-                        <span class="bg-slate-200 text-slate-700 px-1 rounded text-[10px] font-bold">아이폰 사용자</span>
-                        링크 → <span class="font-bold">뷰어 보기</span> → <span class="font-bold">PDF 다운로드</span> (펼침면 아님) → 하단 <span class="font-bold">[공유]</span> 버튼 → <span class="font-bold">[파일에 저장]</span> 후
-                        아래에 넣어주세요.
-                    </p>
-                </div>
-
-                <!-- Drop Zone & Mobile Select -->
-                <div id="dropZone"
-                    class="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 hover:bg-slate-100 transition-all group relative">
-
-                    <!-- Drag Message (PC) -->
-                    <div class="hidden md:flex flex-col items-center pointer-events-none">
-                        <svg class="w-8 h-8 mb-3 text-slate-400 group-hover:text-church-500 transition" fill="none"
-                            stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
-                            </path>
-                        </svg>
-                        <p class="text-sm text-slate-500 font-medium">여기로 PDF 파일을 끌어다 놓으세요</p>
-                    </div>
-
-                    <!-- Mobile/Click Button -->
-                    <button onclick="document.getElementById('pdfFile').click()"
-                        class="md:mt-4 bg-white border border-slate-300 text-slate-700 hover:text-church-600 hover:border-church-400 font-bold py-3 px-6 rounded-full shadow-sm flex items-center gap-2 transition z-10 cursor-pointer">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-                        </svg>
-                        📂 PDF 파일 선택하기
-                    </button>
-
-                    <p id="fileNameDisplay" class="text-xs text-slate-400 mt-2">PDF 파일 (.pdf)</p>
-
-                    <!-- Hidden Input: accept='*/*' solves Android 'grayed out' issue -->
-                    <input type="file" id="pdfFile" accept="*/*" class="hidden" onchange="handleFileSelect(this)">
-                </div>
-
-                <!-- Debug/Calibration Info -->
-                <div class="bg-slate-100 p-3 rounded-lg border border-slate-200 text-xs">
-                    <div class="flex justify-between items-center cursor-pointer"
-                        onclick="document.getElementById('debugOpts').classList.toggle('hidden')">
-                        <span class="font-bold text-slate-600">🛠️ 페이지 계산 확인 (고급 설정)</span>
-                        <span class="text-slate-400">▼</span>
-                    </div>
-                    <div id="debugOpts" class="hidden mt-2 space-y-2">
-                        <div class="flex items-center gap-2">
-                            <span>짝수달(2,4..) 시작 보정값:</span>
-                            <input type="number" id="month2Offset" value="0" class="w-16 p-1 border rounded text-center"
-                                onchange="updateDebugInfo()">
-                            <span class="text-slate-400">페이지</span>
-                        </div>
-                        <p class="text-slate-500">※ 짝수달 시작 페이지가 안 맞으면 숫자를 조절하세요. (예: 표지가 있으면 +1)</p>
-                        <div class="bg-white p-2 rounded border mt-1">
-                            <p id="calcPreview" class="font-mono text-church-600">현재 설정 기준:<br>1월 31일 = ??p<br>2월 1일 =
-                                ??p</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <hr class="border-slate-200">
-
-            <!-- Step 2: Settings & Extract -->
-            <div class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded">Step 2</span>
-                    <h3 class="font-bold text-slate-800">기간 설정 및 추출</h3>
-                </div>
-
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-medium text-slate-500 mb-1">시작일</label>
@@ -218,7 +109,6 @@
                     <label for="includeWeekend"
                         class="text-sm text-slate-700 font-medium cursor-pointer select-none">주말(토/일) 및 가정예배 포함</label>
                 </div>
-
                 <div class="flex items-center space-x-2 px-1">
                     <input type="checkbox" id="includeNote"
                         class="rounded text-church-600 focus:ring-church-500 w-5 h-5">
@@ -229,16 +119,24 @@
                 <!-- Action Buttons -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                     <button onclick="processAndDownload('view')" id="btnView"
-                        class="w-full bg-white border-2 border-church-500 text-church-600 hover:bg-church-50 font-bold py-3 px-4 rounded-xl shadow-md transition active:scale-95 flex justify-center items-center gap-2"
-                        disabled>
+                        class="w-full bg-white border-2 border-church-500 text-church-600 hover:bg-church-50 font-bold py-3 px-4 rounded-xl shadow-md transition active:scale-95 flex justify-center items-center gap-2">
                         <span>📱</span> 모바일 보기 (저장)
                     </button>
                     <button onclick="processAndDownload('zip')" id="btnDownload"
-                        class="w-full bg-church-600 hover:bg-church-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition active:scale-95 flex justify-center items-center gap-2"
-                        disabled>
+                        class="w-full bg-church-600 hover:bg-church-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition active:scale-95 flex justify-center items-center gap-2">
                         <span>💾</span> ZIP 다운로드
                     </button>
                 </div>
+
+                <details class="text-xs text-slate-500">
+                    <summary class="cursor-pointer">교회에서 자동으로 못 받아올 때 (PDF 직접 넣기)</summary>
+                    <p class="mt-2">
+                        <a class="text-church-600 underline" target="_blank"
+                            href="https://www.woorichurch.org/modu/s_board/read.asp?board_seq=352&board_sub_seq=1&view_sub_seq=0&seq=410268">교회 묵상집 페이지</a>에서
+                        뷰어 보기 → PDF 다운로드(펼침면 아님) 후 아래에서 선택해주세요.
+                    </p>
+                    <input type="file" id="pdfFile" accept="*/*" class="mt-2 block w-full" onchange="handleFileSelect(this)">
+                </details>
             </div>
 
             <!-- Status & Gallery -->
@@ -261,7 +159,7 @@
 
         </div>
         <footer class="bg-slate-50 border-t p-4 text-center text-xs text-slate-400">
-            Meditation Extractor v5.1 • Mobile Compatible
+            Meditation Extractor v6.0 • Mobile Compatible
         </footer>
     </main>
 
@@ -269,179 +167,35 @@
     <canvas id="renderCanvas" class="hidden"></canvas>
 
     <script>
-        // --- 1. Initialization ---
-        const today = new Date();
-        const yearInput = document.getElementById('targetYear');
-        const monthSelect = document.getElementById('targetMonthPair');
+        // 교회 낱장 PDF를 대신 받아주는 중계(Apps Script). 소스: 프로젝트 05의 gas/Code.gs
+        const RELAY_URL = 'https://script.google.com/macros/s/AKfycbz6FnSBoPUijG0hsnQvquPNWO0UhZsGCXwt8L-J1rX-PM1DthvzE8pb6fvcTQbun0c3FQ/exec';
+        const MAX_DAYS = 62;
+        const books = new Map(); // '2027-1' -> pdf.js 문서
 
-        // [New] KakaoTalk/In-App Browser Warning
+        // KakaoTalk/In-App Browser Warning
         if (navigator.userAgent.match(/KAKAOTALK|Instagram|NAVER|Line/i)) {
             const warning = document.createElement('div');
             warning.className = "bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-4 text-sm font-bold shadow-lg";
             warning.innerHTML = `
-                <p>⚠️ 카카오톡/인앱 브라우저에서는<br>파일 다운로드/선택이 잘 안될 수 있습니다.</p>
+                <p>⚠️ 카카오톡/인앱 브라우저에서는<br>파일 다운로드가 잘 안될 수 있습니다.</p>
                 <p class="mt-2 text-xs font-normal">우측 하단(또는 상단)의 <span class="bg-white border rounded px-1">⋮</span> 버튼을 누르고<br><strong>[다른 브라우저(Chrome/Safari)로 열기]</strong>를 선택해주세요.</p>
             `;
             document.querySelector('.glass .p-6').prepend(warning);
         }
 
-        // Default Logic
-        yearInput.value = today.getFullYear();
-        const m = today.getMonth() + 1;
-        // Map 1->1, 2->1, 3->3, 4->3, etc.
-        const startM = m % 2 !== 0 ? m : m - 1;
-        if ([1, 3, 5, 7, 9, 11].includes(startM)) monthSelect.value = startM;
-
-        document.getElementById('startDate').value = ymd(today);
-        document.getElementById('endDate').value = ymd(today);
-
-        updateLink(); // Set initial link
-
         function ymd(d) {
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
-
-        // --- 2. Smart Link Logic ---
-        function updateLink() {
-            const y = yearInput.value;
-            const m1 = parseInt(monthSelect.value);
-            const m2 = m1 + 1;
-
-            // 교회 "묵상집 내려받기" 고정 게시글(파일명은 호마다 달라 직접 링크하지 않는다)
-            const linkEl = document.getElementById('smartLink');
-            linkEl.href = "https://www.woorichurch.org/modu/s_board/read.asp?board_seq=352&board_sub_seq=1&view_sub_seq=0&seq=410268";
-            linkEl.innerHTML = `<span>🔗 ${y}년 ${m1}-${m2}월호 받으러 가기 (교회 홈페이지)</span> <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>`;
-
-            // Update link text for feedback
-            linkEl.onclick = () => {
-                setTimeout(() => alert('교회 페이지에서 "뷰어 보기 & 다운받기"를 누른 뒤, 오른쪽 위 [PDF 다운로드]로 받아주세요.\n("펼침면"은 쓰지 않습니다)\n받은 파일을 아래 상자에 넣어주세요.'), 300);
-            };
-
-            updateDebugInfo();
+        function parseDay(s) {
+            const [y, m, d] = s.split('-').map(Number);
+            return new Date(y, m - 1, d);
         }
 
-        // Debug Info Logic
-        document.getElementById('month2Offset').addEventListener('input', updateDebugInfo);
+        document.getElementById('startDate').value = ymd(new Date());
+        document.getElementById('endDate').value = ymd(new Date());
 
-        function updateDebugInfo() {
-            const y = parseInt(yearInput.value);
-            const m1 = parseInt(monthSelect.value);
-            const m2 = m1 + 1;
-            const offset = parseInt(document.getElementById('month2Offset').value) || 0;
-
-            // Last day of M1
-            const lastM1 = new Date(y, m1, 0); // Month is 0-indexed in Date constructor? No, new Date(y, m, 0) gives last day of month 'm-1'
-            // Wait, Date(y, monthIndex) -> 0=Jan.
-            // new Date(2026, 1, 0) -> Last day of Jan (Month 1).
-            // m1 is 1. new Date(y, m1, 0) -> Jan 31. Correct.
-            const d1 = new Date(y, m1 - 1, new Date(y, m1, 0).getDate());
-
-            // First day of M2
-            const d2 = new Date(y, m1, 1);
-
-            const p1 = getPagesForDate(d1, m1, offset);
-            const p2 = getPagesForDate(d2, m1, offset);
-
-            const p1Str = p1.length ? p1[0].num + 'p' : '?';
-            const p2Str = p2.length ? p2[0].num + 'p' : '?';
-
-            document.getElementById('calcPreview').innerHTML =
-                `${m1}월 말(${d1.getDate()}일): <strong>${p1Str}</strong> (끝)<br>` +
-                `${m2}월 1일: <strong>${p2Str}</strong> (시작)`;
-        }
-
-        // --- 3. File Handling ---
-        let selectedFile = null;
-
-        function handleFileSelect(input) {
-            const file = input.files[0];
-            if (file) setFile(file);
-        }
-
-        function setFile(file) {
-            // Android sometimes gives generic type, so check extension too
-            const isPdfType = file.type === 'application/pdf';
-            const isPdfExt = file.name.toLowerCase().endsWith('.pdf');
-
-            if (!isPdfType && !isPdfExt) {
-                alert('⚠️ PDF 파일만 선택 가능합니다.\n\n선택하신 파일: ' + file.name + '\n(' + (file.type || '알 수 없는 형식') + ')');
-                return;
-            }
-
-            selectedFile = file;
-            document.getElementById('fileNameDisplay').textContent = `✅ 선택됨: ${file.name}`;
-            document.getElementById('fileNameDisplay').className = "text-sm text-church-600 font-bold mt-2";
-            document.getElementById('dropZone').classList.add('bg-blue-50', 'border-church-300');
-
-            // Enable buttons
-            document.getElementById('btnView').disabled = false;
-            document.getElementById('btnDownload').disabled = false;
-
-            readCover(file);
-        }
-
-        // 표지의 "2027. 1/2"를 읽어 연도·월호를 맞춘다.
-        async function readCover(file) {
-            try {
-                const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-                const page = await pdf.getPage(1);
-                const size = page.getViewport({ scale: 1 });
-                if (file !== selectedFile) return;
-                if (size.width > size.height) {
-                    selectedFile = null;
-                    document.getElementById('btnView').disabled = true;
-                    document.getElementById('btnDownload').disabled = true;
-                    alert('⚠️ "펼침면" 파일입니다. 교회 뷰어의 [PDF 다운로드]로 받은 낱장 파일을 넣어주세요.');
-                    return;
-                }
-                const text = (await page.getTextContent()).items.map(i => i.str).join('').replace(/\s/g, '');
-                const hit = text.match(/(20\d\d)\.(\d{1,2})\/(\d{1,2})/);
-                if (hit && [1, 3, 5, 7, 9, 11].includes(Number(hit[2]))) {
-                    yearInput.value = hit[1];
-                    monthSelect.value = String(Number(hit[2]));
-                    updateLink();
-                    fitDatesToIssue();
-                    document.getElementById('fileNameDisplay').textContent += ` (${hit[1]}년 ${hit[2]}-${hit[3]}월호)`;
-                }
-            } catch (e) {
-                console.log('cover read failed', e);
-            }
-        }
-
-        // 고른 날짜가 책 범위를 벗어나면 그 책의 1일로 옮기고 알려준다.
-        function fitDatesToIssue() {
-            const y = Number(yearInput.value), m1 = Number(monthSelect.value);
-            const first = ymd(new Date(y, m1 - 1, 1)), last = ymd(new Date(y, m1 + 1, 0));
-            const s = document.getElementById('startDate'), e = document.getElementById('endDate');
-            if (s.value >= first && e.value <= last) return;
-            s.value = first;
-            e.value = first;
-            document.getElementById('statusArea').innerHTML = '';
-            log(`고른 날짜가 이 책(${y}년 ${m1}-${m1 + 1}월호)에 없어 ${first}로 바꿨습니다. 원하는 날짜를 골라주세요.`);
-        }
-
-        // Drag & Drop
-        const dropZone = document.getElementById('dropZone');
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-            dropZone.addEventListener(eventName, preventDefaults, false);
-        });
-        function preventDefaults(e) { e.preventDefault(); e.stopPropagation(); }
-
-        ['dragenter', 'dragover'].forEach(eventName => {
-            dropZone.addEventListener(eventName, () => dropZone.classList.add('drag-active'), false);
-        });
-        ['dragleave', 'drop'].forEach(eventName => {
-            dropZone.addEventListener(eventName, () => dropZone.classList.remove('drag-active'), false);
-        });
-        dropZone.addEventListener('drop', (e) => {
-            const file = e.dataTransfer.files[0];
-            if (file) setFile(file);
-        }, false);
-
-
-        // --- 4. Processing Logic ---
-
-        // Helper: Count Sundays in a month up to specific day
+        // --- 쪽 계산 ---
+        // 낱장 PDF 구성: 8쪽부터 하루 2쪽(묵상, 묵상노트), 주일 뒤에 가정예배 2쪽. 둘째 달은 바로 다음.
         function countSundays(year, month, upToDay) {
             let count = 0;
             for (let d = 1; d <= upToDay; d++) {
@@ -450,27 +204,21 @@
             return count;
         }
 
-        // 2026년 11-12월호부터의 낱장 PDF 구성: 1~7쪽 안내, 8쪽부터
-        // 하루 2쪽(묵상, 묵상노트), 주일 뒤에 가정예배 2쪽. 둘째 달은 첫 달 바로 다음.
-        function getTotalPagesForMonth(year, month) {
-            const daysInMonth = new Date(year, month, 0).getDate();
-            return (daysInMonth + countSundays(year, month, daysInMonth)) * 2;
+        function issueOf(date) {
+            const m = date.getMonth() + 1;
+            return `${date.getFullYear()}-${m % 2 ? m : m - 1}`;
         }
 
-        function getPagesForDate(date, startM, extraOffset = 0) {
+        function getPagesForDate(date) {
             const y = date.getFullYear();
             const m = date.getMonth() + 1;
             const d = date.getDate();
-            if (y !== parseInt(yearInput.value)) return [];
-
-            let basePage = 8; // 첫 달 1일
-            if (m === startM + 1) {
-                basePage += getTotalPagesForMonth(y, startM) + extraOffset;
-            } else if (m !== startM) {
-                return []; // Out of range
+            let base = 8;
+            if (m % 2 === 0) {
+                const days = new Date(y, m - 1, 0).getDate();
+                base += (days + countSundays(y, m - 1, days)) * 2;
             }
-
-            const main = basePage + (d - 1 + countSundays(y, m, d - 1)) * 2;
+            const main = base + (d - 1 + countSundays(y, m, d - 1)) * 2;
             const pages = [{ num: main, type: 'daily', suffix: '' }, { num: main + 1, type: 'note', suffix: '-note' }];
             if (date.getDay() === 0) {
                 pages.push({ num: main + 2, type: 'worship', suffix: '-worship1' });
@@ -479,55 +227,71 @@
             return pages;
         }
 
-        // Preset Logic
+        // --- 책(PDF) 가져오기 ---
+        function issueName(key) {
+            const [y, m] = key.split('-').map(Number);
+            return `${y}년 ${m}-${m + 1}월호`;
+        }
+
+        // 표지의 "2027. 1/2"를 읽는다. 펼침면(가로) 파일은 거절한다.
+        async function readIssue(pdf) {
+            const page = await pdf.getPage(1);
+            const size = page.getViewport({ scale: 1 });
+            if (size.width > size.height) throw new Error('"펼침면" 파일입니다. 낱장 PDF를 사용해주세요.');
+            const text = (await page.getTextContent()).items.map(i => i.str).join('').replace(/\s/g, '');
+            const hit = text.match(/(20\d\d)\.(\d{1,2})\/\d{1,2}/);
+            return hit ? `${hit[1]}-${Number(hit[2])}` : null;
+        }
+
+        async function getBook(key) {
+            if (books.has(key)) return books.get(key);
+            log(`${issueName(key)}를 교회 홈페이지에서 받는 중... (10초쯤 걸립니다)`);
+            let res;
+            try {
+                res = await (await fetch(`${RELAY_URL}?issue=${key}`)).json();
+            } catch (e) {
+                throw new Error('책을 받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러주세요.');
+            }
+            if (!res.ok) throw new Error(res.error);
+            const bytes = Uint8Array.from(atob(res.data), c => c.charCodeAt(0));
+            const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+            const cover = await readIssue(pdf);
+            if (cover && cover !== key) throw new Error(`교회에서 받은 책이 ${issueName(cover)}라서 ${issueName(key)}와 다릅니다.`);
+            books.set(key, pdf);
+            return pdf;
+        }
+
+        async function handleFileSelect(input) {
+            const file = input.files[0];
+            if (!file) return;
+            document.getElementById('statusArea').innerHTML = '';
+            try {
+                const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+                const key = await readIssue(pdf);
+                if (!key) throw new Error('묵상집 표지를 읽지 못했습니다. 교회 뷰어에서 받은 낱장 PDF인지 확인해주세요.');
+                books.set(key, pdf);
+                log(`${issueName(key)}를 넣었습니다. 날짜를 고르고 버튼을 눌러주세요.`, 'success');
+            } catch (e) {
+                log(`오류: ${e.message}`, 'error');
+            }
+        }
+
+        // --- Preset ---
         function setPreset(type) {
             const includeWeekend = document.getElementById('includeWeekend').checked;
-            const s = document.getElementById('startDate');
-            const e = document.getElementById('endDate');
             const t = new Date();
-
-            if (type === 'today') {
-                s.value = ymd(t);
-                e.value = ymd(t);
-            } else if (type === 'tomorrow') {
-                const tmr = new Date(t);
-                tmr.setDate(tmr.getDate() + 1);
-                s.value = ymd(tmr);
-                e.value = ymd(tmr);
-            } else if (type === 'week') {
-                // Find Monday of this week
-                const day = t.getDay(); // 0(Sun) ~ 6(Sat)
-                // If today is Sunday(0), "This Week" usually means PREV Monday? Or NEXT Monday?
-                // Standard ISO: Mon is 1. If Sun(0), prev Mon is today-6.
-                // Let's assume standard church week: Mon ~ Sun.
-                const diff = t.getDate() - day + (day == 0 ? -6 : 1);
-                const monday = new Date(t);
-                monday.setDate(diff);
-
-                s.value = ymd(monday);
-
-                // End date
-                const endOffset = includeWeekend ? 6 : 4;
-                const endDate = new Date(monday);
-                endDate.setDate(monday.getDate() + endOffset);
-                e.value = ymd(endDate);
-            } else if (type === 'nextWeek') {
-                // Find Next Monday
-                // First get this monday
+            let from = new Date(t), to = new Date(t);
+            if (type === 'tomorrow') {
+                from.setDate(t.getDate() + 1);
+                to = new Date(from);
+            } else if (type === 'week' || type === 'nextWeek') {
                 const day = t.getDay();
-                const diff = t.getDate() - day + (day == 0 ? -6 : 1);
-                const thisMonday = new Date(t);
-                thisMonday.setDate(diff);
-
-                const nextMonday = new Date(thisMonday);
-                nextMonday.setDate(thisMonday.getDate() + 7);
-                s.value = ymd(nextMonday);
-
-                const endOffset = includeWeekend ? 6 : 4;
-                const endDate = new Date(nextMonday);
-                endDate.setDate(nextMonday.getDate() + endOffset);
-                e.value = ymd(endDate);
+                from.setDate(t.getDate() - day + (day === 0 ? -6 : 1) + (type === 'nextWeek' ? 7 : 0));
+                to = new Date(from);
+                to.setDate(from.getDate() + (includeWeekend ? 6 : 4));
             }
+            document.getElementById('startDate').value = ymd(from);
+            document.getElementById('endDate').value = ymd(to);
         }
 
         function log(msg, type = 'info') {
@@ -535,30 +299,24 @@
             el.classList.remove('hidden');
             const color = type === 'error' ? 'text-red-300' : 'text-green-300';
             const icon = type === 'error' ? '❌' : (type === 'success' ? '✅' : 'ℹ️');
-            el.innerHTML += `<div>${icon} ${msg}</div>`;
+            el.innerHTML += `<div class="${color}">${icon} ${msg}</div>`;
             el.scrollTop = el.scrollHeight;
         }
 
-        async function processAndDownload(mode) {
-            if (!selectedFile) {
-                alert('먼저 PDF 파일을 선택해주세요.');
-                return;
-            }
+        const LABEL = { daily: '', note: '묵상노트', worship: '가정예배' };
 
-            // UI Prep
+        async function processAndDownload(mode) {
             const btnZip = document.getElementById('btnDownload');
             const btnView = document.getElementById('btnView');
             const gallery = document.getElementById('imageGallery');
             const galleryGrid = document.getElementById('galleryGrid');
             const statusArea = document.getElementById('statusArea');
 
-            // Reset
             statusArea.innerHTML = '';
             statusArea.classList.remove('hidden');
             gallery.classList.add('hidden');
             galleryGrid.innerHTML = '';
 
-            // Lock UI
             btnZip.disabled = true; btnView.disabled = true;
             const originalZipText = btnZip.innerHTML;
             const originalViewText = btnView.innerHTML;
@@ -566,127 +324,104 @@
             btnView.innerHTML = '⏳ 처리중...';
 
             try {
-                // 1. Inputs
-                const start = new Date(document.getElementById('startDate').value);
-                const end = new Date(document.getElementById('endDate').value);
+                const startText = document.getElementById('startDate').value;
+                const endText = document.getElementById('endDate').value;
+                if (!startText || !endText) throw new Error('날짜를 골라주세요.');
+                const start = parseDay(startText);
+                const end = parseDay(endText);
+                if (start > end) throw new Error('시작일이 종료일보다 늦습니다.');
+                if ((end - start) / 86400000 >= MAX_DAYS) throw new Error('한 번에 두 달까지만 뽑을 수 있습니다.');
+
                 // 하루만 고른 경우에는 주말이어도 뽑는다.
-                const includeWeekend = document.getElementById('includeWeekend').checked || start.getTime() === end.getTime();
-                const m1 = parseInt(monthSelect.value);
-                const offset = parseInt(document.getElementById('month2Offset').value) || 0;
+                const weekend = document.getElementById('includeWeekend').checked || startText === endText;
+                const note = document.getElementById('includeNote').checked;
 
-                if (start > end) throw new Error("시작일이 종료일보다 늦습니다.");
-
-                // 2. Load PDF
-                const arrayBuffer = await selectedFile.arrayBuffer();
-                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                log(`PDF 로드됨: ${selectedFile.name} (${pdf.numPages}페이지)`);
-
-                // 3. Process
                 const zip = mode === 'zip' ? new JSZip() : null;
                 const canvas = document.getElementById('renderCanvas');
                 const ctx = canvas.getContext('2d');
+                const failed = new Set();
                 let count = 0;
 
-                if (mode === 'view') gallery.classList.remove('hidden');
-
                 for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-                    // Check weekend Logic
-                    // User says: 'week' preset is Mon-Fri. But checkbox allows Weekend.
-                    // If manually range selected, we honor range.
-                    // But if Checkbox is OFF, we skip Sat/Sun?
-                    // Proposal: Checkbox mainly serves "Include Worship Page" AND "Extend Preset to Sun".
-                    // But for manual range, let's keep it simple: If checkbox OFF, skip Sat/Sun.
-                    if (!includeWeekend && (d.getDay() === 0 || d.getDay() === 6)) continue;
+                    if (!weekend && (d.getDay() === 0 || d.getDay() === 6)) continue;
 
-                    const pages = getPagesForDate(d, m1, offset);
+                    const key = issueOf(d);
+                    if (failed.has(key)) continue;
+                    let pdf;
+                    try {
+                        pdf = await getBook(key);
+                    } catch (e) {
+                        failed.add(key);
+                        log(e.message, 'error');
+                        continue;
+                    }
 
-                    for (const pg of pages) {
+                    for (const pg of getPagesForDate(d)) {
+                        if (pg.type === 'note' && !note) continue;
                         if (pg.num > pdf.numPages) {
-                            log(`${d.toLocaleDateString()} : 페이지 초과 (Page ${pg.num})`, 'error');
+                            log(`${d.getMonth() + 1}/${d.getDate()} : 책에 없는 쪽입니다 (${pg.num}쪽)`, 'error');
                             continue;
                         }
 
-                        // If it's worship page, skip if checkbox is unchecked
-                        if (pg.type === 'worship' && !includeWeekend) continue;
-                        if (pg.type === 'note' && !document.getElementById('includeNote').checked) continue;
-
-                        // Render
                         const page = await pdf.getPage(pg.num);
+                        if (pg.type === 'daily') {
+                            const text = (await page.getTextContent()).items.map(i => i.str).join('');
+                            if (!text.replace(/\s/g, '').includes('오늘의')) {
+                                log(`${d.getMonth() + 1}/${d.getDate()} : 책 구성이 달라진 것 같습니다. 이미지의 날짜를 꼭 확인해주세요.`, 'error');
+                            }
+                        }
                         const viewport = page.getViewport({ scale: 2.0 });
                         canvas.width = viewport.width;
                         canvas.height = viewport.height;
                         await page.render({ canvasContext: ctx, viewport: viewport }).promise;
 
                         const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.85));
-
-                        let fileName = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                        fileName += pg.suffix + '.jpg';
+                        const fileName = `${ymd(d)}${pg.suffix}.jpg`;
 
                         if (mode === 'zip') {
                             zip.file(fileName, blob);
-                            log(`${d.getMonth() + 1}/${d.getDate()} ${pg.type === 'worship' ? '(예배)' : pg.type === 'note' ? '(묵상노트)' : ''} 추출 완료`);
+                            log(`${d.getMonth() + 1}/${d.getDate()} ${LABEL[pg.type]} 추출 완료`);
                         } else {
-                            // View Mode
-                            // Conversion to Base64 (DataURL) for better compatibility
+                            gallery.classList.remove('hidden');
                             const base64data = await new Promise((resolve) => {
                                 const reader = new FileReader();
                                 reader.onloadend = () => resolve(reader.result);
                                 reader.readAsDataURL(blob);
                             });
-
-                            // Check for Web Share API support
                             const canShare = navigator.canShare && navigator.canShare({ files: [new File([blob], fileName, { type: 'image/jpeg' })] });
-
                             const card = document.createElement('div');
                             card.className = "bg-white p-3 rounded-lg shadow border border-slate-200";
-
-                            let btnHtml = '';
-                            if (canShare) {
-                                btnHtml = `
-                                    <button onclick="shareImage(this)" data-filename="${fileName}" class="block w-full py-3 bg-church-600 text-white font-bold text-center rounded-lg hover:bg-church-700 transition cursor-pointer shadow-md flex items-center justify-center gap-2">
-                                        <span>📤</span> 공유 / 갤러리 저장 (추천)
-                                    </button>
-                                `;
-                            } else {
-                                btnHtml = `
-                                    <button onclick="downloadImage(this)" data-filename="${fileName}" class="block w-full py-3 bg-church-50 text-church-600 font-bold text-center rounded-lg hover:bg-church-100 transition cursor-pointer border border-church-200 flex items-center justify-center gap-2">
-                                        <span>💾</span> 파일로 다운로드
-                                    </button>
-                                `;
-                            }
-
+                            const btnHtml = canShare
+                                ? `<button onclick="shareImage(this)" data-filename="${fileName}" class="block w-full py-3 bg-church-600 text-white font-bold text-center rounded-lg hover:bg-church-700 transition cursor-pointer shadow-md flex items-center justify-center gap-2"><span>📤</span> 공유 / 갤러리 저장 (추천)</button>`
+                                : `<button onclick="downloadImage(this)" data-filename="${fileName}" class="block w-full py-3 bg-church-50 text-church-600 font-bold text-center rounded-lg hover:bg-church-100 transition cursor-pointer border border-church-200 flex items-center justify-center gap-2"><span>💾</span> 파일로 다운로드</button>`;
                             card.innerHTML = `
                                 <div class="font-bold text-center mb-2 text-church-600">
-                                    ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 
-                                    ${pg.type === 'worship' ? '<span class="text-xs bg-orange-100 text-orange-600 px-1 rounded">가정예배</span>' : ''}${pg.type === 'note' ? '<span class="text-xs bg-slate-100 text-slate-600 px-1 rounded">묵상노트</span>' : ''}
+                                    ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}
+                                    ${LABEL[pg.type] ? `<span class="text-xs bg-orange-100 text-orange-600 px-1 rounded">${LABEL[pg.type]}</span>` : ''}
                                 </div>
-                                <!-- Uses Base64 Data URI for reliable 'Long Press' saving -->
                                 <img src="${base64data}" class="w-full rounded-md shadow-inner mb-3 border">
                                 ${btnHtml}
                             `;
-
-                            // Store blob for button actions
-                            const btn = card.querySelector('button');
-                            btn.blobData = blob;
-
+                            card.querySelector('button').blobData = blob;
                             galleryGrid.appendChild(card);
                         }
                         count++;
                     }
-                } // close outer loop
+                }
 
-                if (count === 0) throw new Error(`추출할 날짜가 없습니다. 이 책은 ${yearInput.value}년 ${m1}-${m1 + 1}월호입니다. 시작일·종료일을 확인해주세요. (평일이 없는 기간이면 "주말 포함"을 체크)`);
+                if (count === 0) {
+                    if (failed.size) return;
+                    throw new Error('추출할 날짜가 없습니다. 평일이 없는 기간이면 "주말 포함"을 체크해주세요.');
+                }
 
                 if (mode === 'zip') {
-                    log(`ZIP 압축 중...`);
-                    const zipBlob = await zip.generateAsync({ type: "blob" });
-                    saveAs(zipBlob, `묵상_${start.toISOString().split('T')[0]}_${end.toISOString().split('T')[0]}.zip`);
-                    log(`다운로드 완료!`, 'success');
+                    log('ZIP 압축 중...');
+                    saveAs(await zip.generateAsync({ type: 'blob' }), `묵상_${startText}_${endText}.zip`);
+                    log('다운로드 완료!', 'success');
                 } else {
                     log(`${count}장 추출 완료. 아래에서 확인하세요.`, 'success');
                     gallery.scrollIntoView({ behavior: 'smooth' });
                 }
-
             } catch (e) {
                 log(`오류: ${e.message}`, 'error');
                 console.error(e);
@@ -696,30 +431,19 @@
             }
         }
 
-        // Helper: Share Image
         async function shareImage(btn) {
             if (!btn.blobData) return alert('이미지 데이터 없음');
             try {
                 const file = new File([btn.blobData], btn.dataset.filename, { type: 'image/jpeg' });
-                await navigator.share({
-                    files: [file],
-                    title: '한구절 묵상',
-                    text: '오늘의 묵상 이미지입니다.'
-                });
+                await navigator.share({ files: [file], title: '한구절 묵상', text: '오늘의 묵상 이미지입니다.' });
             } catch (err) {
                 console.log('Share canceled or failed', err);
-                // Fallback to download if share fails (e.g., user cancelled) is optional, 
-                // but usually user just cancelled.
             }
         }
 
-        // Helper for iOS/Cross-browser download
         function downloadImage(btn) {
-            if (btn.blobData) {
-                saveAs(btn.blobData, btn.dataset.filename);
-            } else {
-                alert('이미지 데이터를 찾을 수 없습니다.');
-            }
+            if (btn.blobData) saveAs(btn.blobData, btn.dataset.filename);
+            else alert('이미지 데이터를 찾을 수 없습니다.');
         }
     </script>
 </body>
