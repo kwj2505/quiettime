@@ -69,7 +69,7 @@
         <!-- Header -->
         <header class="bg-church-600 text-white p-6 text-center">
             <h1 class="text-2xl font-bold">📖 한구절묵상 이미지 추출기</h1>
-            <p class="text-church-100 text-sm mt-1 opacity-90">안전하고 간편한 PDF 변환 도구 v6.0</p>
+            <p class="text-church-100 text-sm mt-1 opacity-90">안전하고 간편한 PDF 변환 도구 v6.1</p>
         </header>
 
         <!-- Content -->
@@ -117,15 +117,22 @@
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-                    <button onclick="processAndDownload('view')" id="btnView"
-                        class="w-full bg-white border-2 border-church-500 text-church-600 hover:bg-church-50 font-bold py-3 px-4 rounded-xl shadow-md transition active:scale-95 flex justify-center items-center gap-2">
-                        <span>📱</span> 모바일 보기 (저장)
+                <div class="space-y-3 pt-2">
+                    <button onclick="processAndDownload('save')" id="btnSave"
+                        class="w-full bg-church-600 hover:bg-church-700 text-white text-lg font-bold py-4 px-4 rounded-xl shadow-md transition active:scale-95 flex justify-center items-center gap-2">
+                        <span>💾</span> 이미지로 저장
                     </button>
-                    <button onclick="processAndDownload('zip')" id="btnDownload"
-                        class="w-full bg-church-600 hover:bg-church-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition active:scale-95 flex justify-center items-center gap-2">
-                        <span>💾</span> ZIP 다운로드
-                    </button>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="processAndDownload('view')" id="btnView"
+                            class="w-full bg-white border-2 border-church-500 text-church-600 hover:bg-church-50 font-bold py-2 rounded-xl text-sm">
+                            👀 미리보기
+                        </button>
+                        <button onclick="processAndDownload('zip')" id="btnDownload"
+                            class="w-full bg-white border-2 border-slate-300 text-slate-600 hover:bg-slate-50 font-bold py-2 rounded-xl text-sm">
+                            🗜️ ZIP 한 파일로
+                        </button>
+                    </div>
+                    <p id="deviceGuide" class="text-xs text-slate-500 text-center"></p>
                 </div>
 
                 <details class="text-xs text-slate-500">
@@ -146,20 +153,17 @@
 
             <div id="imageGallery"
                 class="hidden flex flex-col gap-4 mt-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <div class="bg-blue-50 text-blue-700 p-3 rounded-lg text-xs leading-relaxed">
-                    <p><strong>💡 저장된 파일이 안 보이시나요?</strong></p>
-                    <ul class="list-disc pl-4 mt-1 space-y-1">
-                        <li><strong>[공유/저장] 버튼</strong>을 누르고 <strong>'이미지 저장'</strong>을 선택하면 갤러리(앨범)에 바로 들어갑니다.</li>
-                        <li><strong>[다운로드] 버튼</strong>은 <strong>'내 파일' > '다운로드'</strong> 폴더에 저장됩니다.</li>
-                        <li>그래도 안 되면 <strong>이미지를 1초간 꾹 눌러서</strong> 저장하세요.</li>
-                    </ul>
-                </div>
+                <button onclick="saveAllImages()" id="btnSaveAll"
+                    class="w-full py-4 bg-church-600 text-white text-lg font-bold rounded-xl shadow-md active:scale-95">
+                    💾 모두 저장
+                </button>
+                <p class="text-xs text-slate-500 text-center">저장이 안 되면 이미지를 길게 누르거나(PC는 오른쪽 클릭) 저장하세요.</p>
                 <div id="galleryGrid" class="grid grid-cols-1 gap-6"></div>
             </div>
 
         </div>
         <footer class="bg-slate-50 border-t p-4 text-center text-xs text-slate-400">
-            Meditation Extractor v6.0 • Mobile Compatible
+            Meditation Extractor v6.1 • Mobile Compatible
         </footer>
     </main>
 
@@ -172,14 +176,27 @@
         const MAX_DAYS = 62;
         const books = new Map(); // '2027-1' -> pdf.js 문서
 
-        // KakaoTalk/In-App Browser Warning
-        if (navigator.userAgent.match(/KAKAOTALK|Instagram|NAVER|Line/i)) {
+        // 기기 구분 (아이패드는 맥으로 보고하므로 터치 여부를 함께 본다)
+        const UA = navigator.userAgent;
+        const IS_IOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const IS_ANDROID = /Android/i.test(UA);
+
+        document.getElementById('deviceGuide').textContent = IS_IOS
+            ? '아이폰·아이패드: 저장 버튼 → 공유 창에서 [이미지 저장] → 사진 앱'
+            : IS_ANDROID
+                ? '안드로이드: 바로 내려받아집니다 → 갤러리 또는 내 파일의 Download 폴더'
+                : 'PC: 바로 내려받아집니다 → 다운로드 폴더';
+
+        // 카카오톡 등 앱 안의 브라우저는 저장이 막히는 경우가 많다.
+        if (/KAKAOTALK|Instagram|NAVER|Line\//i.test(UA)) {
             const warning = document.createElement('div');
-            warning.className = "bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-4 text-sm font-bold shadow-lg";
-            warning.innerHTML = `
-                <p>⚠️ 카카오톡/인앱 브라우저에서는<br>파일 다운로드가 잘 안될 수 있습니다.</p>
-                <p class="mt-2 text-xs font-normal">우측 하단(또는 상단)의 <span class="bg-white border rounded px-1">⋮</span> 버튼을 누르고<br><strong>[다른 브라우저(Chrome/Safari)로 열기]</strong>를 선택해주세요.</p>
-            `;
+            warning.className = "bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 text-sm font-bold shadow-lg";
+            warning.innerHTML = `<p>⚠️ 앱 안의 브라우저에서는 이미지 저장이 안 될 수 있습니다.</p>`;
+            if (/KAKAOTALK/i.test(UA)) {
+                warning.innerHTML += `<a class="mt-3 block text-center bg-yellow-400 text-slate-900 rounded-lg py-3" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">${IS_IOS ? 'Safari' : '기본 브라우저'}로 열기</a>`;
+            } else {
+                warning.innerHTML += `<p class="mt-2 text-xs font-normal">메뉴(⋮)에서 [다른 브라우저로 열기]를 선택해주세요.</p>`;
+            }
             document.querySelector('.glass .p-6').prepend(warning);
         }
 
@@ -243,8 +260,14 @@
             return hit ? `${hit[1]}-${Number(hit[2])}` : null;
         }
 
+        const loading = new Map();
         async function getBook(key) {
             if (books.has(key)) return books.get(key);
+            if (!loading.has(key)) loading.set(key, loadBook(key).finally(() => loading.delete(key)));
+            return loading.get(key);
+        }
+
+        async function loadBook(key) {
             log(`${issueName(key)}를 교회 홈페이지에서 받는 중... (10초쯤 걸립니다)`);
             let res;
             try {
@@ -304,8 +327,48 @@
         }
 
         const LABEL = { daily: '', note: '묵상노트', worship: '가정예배' };
+        let made = []; // 마지막으로 만든 이미지 File 목록
+
+        function downloadFile(file) {
+            const url = URL.createObjectURL(file);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = file.name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        }
+
+        // 아이폰은 공유 창의 [이미지 저장]만 사진 앱에 넣어준다. 그 밖의 기기는 바로 내려받는다.
+        // 아이폰의 공유 창은 버튼을 누른 순간에만 열리므로, 만들기와 저장이 두 번의 누름으로 나뉜다.
+        async function saveFiles(files) {
+            if (!files.length) return;
+            if (IS_IOS) {
+                if (navigator.canShare && navigator.canShare({ files })) {
+                    try {
+                        await navigator.share({ files });
+                    } catch (e) {
+                        if (e.name !== 'AbortError') log('공유 창을 열지 못했습니다. 이미지를 길게 눌러 저장해주세요.', 'error');
+                    }
+                } else {
+                    log('이 브라우저에서는 바로 저장할 수 없습니다. 이미지를 길게 누르거나 Safari로 열어주세요.', 'error');
+                }
+                return;
+            }
+            for (const file of files) {
+                downloadFile(file);
+                await new Promise(r => setTimeout(r, 400));
+            }
+            log(`${files.length}장 저장을 시작했습니다. "여러 파일 다운로드"를 물으면 [허용]을 눌러주세요.`, 'success');
+        }
+
+        function saveAllImages() {
+            saveFiles(made);
+        }
 
         async function processAndDownload(mode) {
+            const btnSave = document.getElementById('btnSave');
             const btnZip = document.getElementById('btnDownload');
             const btnView = document.getElementById('btnView');
             const gallery = document.getElementById('imageGallery');
@@ -317,7 +380,10 @@
             gallery.classList.add('hidden');
             galleryGrid.innerHTML = '';
 
-            btnZip.disabled = true; btnView.disabled = true;
+            made = [];
+            btnSave.disabled = true; btnZip.disabled = true; btnView.disabled = true;
+            const originalSaveText = btnSave.innerHTML;
+            btnSave.innerHTML = '⏳ 처리중...';
             const originalZipText = btnZip.innerHTML;
             const originalViewText = btnView.innerHTML;
             btnZip.innerHTML = '⏳ 처리중...';
@@ -383,26 +449,33 @@
                             log(`${d.getMonth() + 1}/${d.getDate()} ${LABEL[pg.type]} 추출 완료`);
                         } else {
                             gallery.classList.remove('hidden');
+                            const file = new File([blob], fileName, { type: 'image/jpeg' });
+                            made.push(file);
                             const base64data = await new Promise((resolve) => {
                                 const reader = new FileReader();
                                 reader.onloadend = () => resolve(reader.result);
                                 reader.readAsDataURL(blob);
                             });
-                            const canShare = navigator.canShare && navigator.canShare({ files: [new File([blob], fileName, { type: 'image/jpeg' })] });
                             const card = document.createElement('div');
                             card.className = "bg-white p-3 rounded-lg shadow border border-slate-200";
-                            const btnHtml = canShare
-                                ? `<button onclick="shareImage(this)" data-filename="${fileName}" class="block w-full py-3 bg-church-600 text-white font-bold text-center rounded-lg hover:bg-church-700 transition cursor-pointer shadow-md flex items-center justify-center gap-2"><span>📤</span> 공유 / 갤러리 저장 (추천)</button>`
-                                : `<button onclick="downloadImage(this)" data-filename="${fileName}" class="block w-full py-3 bg-church-50 text-church-600 font-bold text-center rounded-lg hover:bg-church-100 transition cursor-pointer border border-church-200 flex items-center justify-center gap-2"><span>💾</span> 파일로 다운로드</button>`;
                             card.innerHTML = `
                                 <div class="font-bold text-center mb-2 text-church-600">
                                     ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}
                                     ${LABEL[pg.type] ? `<span class="text-xs bg-orange-100 text-orange-600 px-1 rounded">${LABEL[pg.type]}</span>` : ''}
                                 </div>
-                                <img src="${base64data}" class="w-full rounded-md shadow-inner mb-3 border">
-                                ${btnHtml}
+                                <img src="${base64data}" alt="${fileName}" class="w-full rounded-md shadow-inner mb-3 border">
+                                <div class="flex gap-2">
+                                    <button data-act="save" data-filename="${fileName}" class="flex-1 py-3 bg-church-600 text-white font-bold rounded-lg">💾 이 장 저장</button>
+                                    <button data-act="share" class="hidden py-3 px-4 bg-church-50 text-church-600 font-bold rounded-lg border border-church-200">📤 공유</button>
+                                </div>
                             `;
-                            card.querySelector('button').blobData = blob;
+                            card.querySelector('[data-act="save"]').onclick = () => saveFiles([file]);
+                            // 안드로이드는 저장과 별개로 카톡 등에 바로 보낼 수 있게 공유 버튼을 둔다.
+                            if (IS_ANDROID && navigator.canShare && navigator.canShare({ files: [file] })) {
+                                const share = card.querySelector('[data-act="share"]');
+                                share.classList.remove('hidden');
+                                share.onclick = () => navigator.share({ files: [file] }).catch(() => {});
+                            }
                             galleryGrid.appendChild(card);
                         }
                         count++;
@@ -416,35 +489,32 @@
 
                 if (mode === 'zip') {
                     log('ZIP 압축 중...');
-                    saveAs(await zip.generateAsync({ type: 'blob' }), `묵상_${startText}_${endText}.zip`);
+                    const zipFile = new File([await zip.generateAsync({ type: 'blob' })], `묵상_${startText}_${endText}.zip`, { type: 'application/zip' });
+                    downloadFile(zipFile);
                     log('다운로드 완료!', 'success');
                 } else {
-                    log(`${count}장 추출 완료. 아래에서 확인하세요.`, 'success');
+                    document.getElementById('btnSaveAll').textContent = IS_IOS
+                        ? `📥 ${count}장 사진에 저장` : `💾 ${count}장 모두 저장`;
+                    log(`${count}장 준비 완료.`, 'success');
                     gallery.scrollIntoView({ behavior: 'smooth' });
+                    if (mode === 'save') {
+                        if (IS_IOS) log('아래 [사진에 저장] 버튼을 누르고 [이미지 저장]을 선택하세요.');
+                        else await saveFiles(made);
+                    }
                 }
             } catch (e) {
                 log(`오류: ${e.message}`, 'error');
                 console.error(e);
             } finally {
+                btnSave.disabled = false; btnSave.innerHTML = originalSaveText;
                 btnZip.disabled = false; btnView.disabled = false;
                 btnZip.innerHTML = originalZipText; btnView.innerHTML = originalViewText;
             }
         }
 
-        async function shareImage(btn) {
-            if (!btn.blobData) return alert('이미지 데이터 없음');
-            try {
-                const file = new File([btn.blobData], btn.dataset.filename, { type: 'image/jpeg' });
-                await navigator.share({ files: [file], title: '한구절 묵상', text: '오늘의 묵상 이미지입니다.' });
-            } catch (err) {
-                console.log('Share canceled or failed', err);
-            }
-        }
-
-        function downloadImage(btn) {
-            if (btn.blobData) saveAs(btn.blobData, btn.dataset.filename);
-            else alert('이미지 데이터를 찾을 수 없습니다.');
-        }
+        // 버튼을 눌렀을 때 바로 되도록 오늘 책을 미리 받아둔다.
+        getBook(issueOf(new Date())).then(() => log('책 준비 완료. 날짜를 고르고 저장을 누르세요.', 'success'))
+            .catch(e => log(e.message, 'error'));
     </script>
 </body>
 
